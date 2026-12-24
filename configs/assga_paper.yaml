@@ -1,0 +1,26 @@
+# Paper operating configuration for ASSGA (Section 3 & Appendix C).
+# Selected via validation sensitivity analysis at 80 rps and frozen across all
+# held-out motor and real-play experiments.
+
+matcher:
+  method: assga
+
+center_detector:
+  score_threshold: 0.50
+
+assga:
+  lambda_edge: 1.0
+  sigma_distance: 0.20
+  distance_consistency_threshold: 0.30
+  outlier_score: 0.40
+  ambiguity_margin: 0.20
+  minimum_assignment_margin: -0.20
+  graph_consistency_threshold: 0.90
+  verification_inlier_threshold_deg: 10.0
+  verification_min_inliers: 3
+  use_color_prior: true
+  use_color_candidate_reduction: true
+  use_graph_propagation: true
+  refinement_policy: adaptive
+  hypothesis_strategy: maximal_clique
+  maximal_clique_selection: node_guided

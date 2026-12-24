@@ -1,0 +1,19 @@
+# Core numerical & scientific stack
+numpy>=1.24,<2.0
+scipy>=1.10
+networkx>=3.1
+opencv-python>=4.8
+pyyaml>=6.0
+matplotlib>=3.7
+tqdm>=4.65
+
+# Deep learning (install PyTorch matching your CUDA toolkit)
+torch>=2.0
+torchvision>=0.15
+pytorch-lightning>=2.0
+ultralytics>=8.1.0,<9.0
+
+# Optional: ONNX / TensorRT deployment
+onnx>=1.14,<2.0
+onnxruntime-gpu>=1.16,<2.0; platform_system == "Linux"
+onnxruntime>=1.16,<2.0; platform_system != "Linux"

@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+*.egg
+.eggs/
+.pytest_cache/
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# IDE & OS
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# C++ build outputs
+deploy/build/
+*.so
+*.o
+*.a
+
+# Datasets, calibration, annotations, and runtime outputs (never commit)
+data/
+outputs/
+lightning_logs/
+wandb/
+*.log
+*.cache
+
+# Model weights & exported engines (never commit)
+models/
+deploy/models/
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.engine
+*.trt
+*.npz
