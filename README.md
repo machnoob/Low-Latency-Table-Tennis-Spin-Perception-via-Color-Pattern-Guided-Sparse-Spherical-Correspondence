@@ -1,5 +1,10 @@
 # Low-Latency Table-Tennis Spin Perception via Color-Pattern-Guided Sparse Spherical Correspondence
 
+<p align="left">
+  <a href="https://huggingface.co/datasets/SupHotFya/Table-Tennis-Spin-CSDD-Dataset"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Dataset-FFD21E" alt="Hugging Face Dataset"/></a>
+  <img src="https://img.shields.io/badge/Journal-IET%20Cyber--Systems%20and%20Robotics-005596" alt="IET CSR"/>
+</p>
+
 Official core implementation of **CSDD + ASSGA** from the paper:
 
 > **Low-Latency Table-Tennis Spin Perception via Color-Pattern-Guided Sparse Spherical Correspondence**  
@@ -175,6 +180,24 @@ See [`deploy/README.md`](deploy/README.md) for details.
 
 ---
 
+## Dataset
+
+The manually annotated $60 \times 60$ ball-ROI datasets are publicly hosted on Hugging Face:
+
+- **Hugging Face Dataset**: [SupHotFya/Table-Tennis-Spin-CSDD-Dataset](https://huggingface.co/datasets/SupHotFya/Table-Tennis-Spin-CSDD-Dataset)
+  - `csdd_annotated_2500.zip`: 2,500 annotated real-play ROIs (`train`: 2,000 [A/B/C], `val`: 250 [D], `test`: 250 [E/F], 17,713 dots across `valid`/`uncertain` states and 4 colors).
+  - `ood_finetune_100.zip`: 100 annotated ROIs from the additional recording (different lighting and new marked ball) for cross-scene fine-tuning.
+
+Download and extract into `data/`:
+
+```bash
+hf download SupHotFya/Table-Tennis-Spin-CSDD-Dataset --repo-type dataset --local-dir data/hf_download
+unzip data/hf_download/csdd_annotated_2500.zip -d data/
+unzip data/hf_download/ood_finetune_100.zip -d data/
+```
+
+---
+
 ## Quick Start
 
 ### 1. Build the Spherical Template (`.npz`)
@@ -190,25 +213,24 @@ python experiment/template/prepare_template.py \
 
 ### 2. Train or Fine-Tune CSDD
 
-Prepare center annotations following the JSON schema validated by `utils/dataset/center_annotation.py` (`image`, `dots: [{center_xy, color, state}]`, where `color ∈ {black, pink, yellow, green}` and `state ∈ {valid, uncertain}`).
-
 **Train from scratch (paper defaults: 100 epochs, AdamW, lr `1e-3`, batch size 16):**
 
 ```bash
 python experiment/training/train_query_pattern_dot_center.py \
-  --train /path/to/train.json \
-  --val /path/to/val.json \
+  --train data/csdd_annotated_2500/train.json \
+  --val data/csdd_annotated_2500/val.json \
+  --session-manifest data/csdd_annotated_2500/session_split.json \
   --output models/csdd_run \
   --accelerator gpu --devices 1
 ```
 
-**Fine-tune on a new scene / lighting condition (e.g., 100 annotated ROIs, 30 epochs, lr `1e-4`, no warmup):**
+**Fine-tune on the additional scene (100 annotated ROIs, 30 epochs, lr `1e-4`, no warmup):**
 
 ```bash
 python experiment/training/train_query_pattern_dot_center.py \
-  --train /path/to/finetune_100.json \
-  --init-checkpoint /path/to/pretrained_csdd.pt \
-  --output models/csdd_finetuned \
+  --train data/ood_finetune_100/train.json \
+  --init-checkpoint models/csdd_run/checkpoints/last.pt \
+  --output models/csdd_ood_finetuned \
   --epochs 30 --learning-rate 1e-4 --warmup-epochs 0 \
   --accelerator gpu --devices 1
 ```
